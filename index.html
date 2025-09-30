@@ -1,26 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-    <title>AI Chat App</title>
+<title>AI Chat App</title>
 </head>
+
 <body>
     <div class="container">
-        <h1>TOBI AI Chat App</h1>
-        <div class="chat-box" id="chatBox">
-            <!-- Messages will appear here -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px; margin-bottom:10px;">
+            <span style="font-size:1.1rem;font-weight:600;color:#2176ff;">SQI</span>
+            <h1 style="font-size:1.3rem;margin-bottom:0;flex:1;text-align:center;">TOBI AI Chat App</h1>
+            <button id="clearChatBtn"
+                style="background:#fff;color:#2176ff;border:1.5px solid #2176ff;border-radius:50%;padding:8px;font-size:1.3rem;box-shadow:0 2px 8px #2176ff11;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;height:40px;width:40px;" title="Clear Chat">
+                <span style="display:inline-block;">&#128465;</span>
+            </button>
         </div>
-        <div id="thinking" style="display:none; text-align:center; color:#a777e3; margin-bottom:10px; font-style:italic;">AI is thinking<span id="dots">...</span></div>
-        <div class="input-area">
-            <input type="text" placeholder="Type your message..." id="prompts">
-            
-            <button onclick="getGeminiResponse()">Send</button>
-            
-        </div> 
+        <script>
+            // Clear chat function
+            document.getElementById('clearChatBtn').onclick = function () {
+                if (confirm('Clear all chat history?')) {
+                    localStorage.removeItem('chatHistory');
+                    document.getElementById('chatBox').innerHTML = '';
+                }
+            };
+        </script>
+        <div class="chat-box" id="chatBox" style="font-size:0.97rem; position:relative;">
+            <!-- Messages will appear here -->
+            <div id="thinking"
+                style="display:none; text-align:center; color:#2176ff; font-style:italic; position:absolute; left:0; right:0; top:10px; z-index:2; background:rgba(247,250,253,0.95); padding:8px 0; border-radius:10px;">
+                AI is thinking<span id="dots">...</span></div>
+        </div>
+        <div class="input-area" style="position:relative; display:flex; align-items:center; margin-top:18px;">
+            <input type="text" placeholder="Type your message..." id="prompts" style="padding-right:44px;">
+            <button id="sendBtn" onclick="getGeminiResponse()"
+                style="position:absolute; right:8px; top:50%; transform:translateY(-50%); height:40px; width:40px; border-radius:50%; background:#2176ff; color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:1.5rem; box-shadow:0 2px 8px #2176ff22; transition:background 0.2s;">
+                <span style="display:inline-block;transform:translateY(0);">&#10148;</span>
+            </button>
+        </div>
+        <script>
+            // Enter key triggers send
+            const input = document.getElementById('prompts');
+            const sendBtn = document.getElementById('sendBtn');
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    sendBtn.click();
+                }
+            });
+        </script>
     </div>
     <script src="script.js"></script>
     <link rel="stylesheet" href="style.css">
 </body>
+
 </html>

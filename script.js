@@ -2,34 +2,76 @@
 const prompts = document.getElementById('prompts');
 const chatBox = document.getElementById('chatBox');
 
+// --- Local Storage Chat History ---
+function saveChatHistory() {
+    const messages = Array.from(chatBox.querySelectorAll('.message')).map(msg => {
+        const bubble = msg.querySelector('div');
+        return {
+            text: bubble ? bubble.innerHTML : '',
+            sender: bubble ? bubble.className : ''
+        };
+    });
+    localStorage.setItem('chatHistory', JSON.stringify(messages));
+}
+
+function loadChatHistory() {
+    const history = localStorage.getItem('chatHistory');
+    if (history) {
+        chatBox.innerHTML = '';
+        JSON.parse(history).forEach(msg => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            const bubble = document.createElement('div');
+            bubble.className = msg.sender;
+            bubble.innerHTML = msg.text;
+            msgDiv.appendChild(bubble);
+            chatBox.appendChild(msgDiv);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+
+window.addEventListener('DOMContentLoaded', loadChatHistory);
+
 
 function appendMessage(text, sender) {
     const msgDiv = document.createElement('div');
     msgDiv.className = 'message';
     const bubble = document.createElement('div');
     bubble.className = sender;
-    // Add icon and support for line breaks/markdown-like formatting
     let icon = sender === 'ai' ? '🤖' : '🧑';
-    // Convert line breaks to <br> and wrap code blocks
     let formatted = text
         .replace(/```([\s\S]*?)```/g, '<pre class="bg-light p-2 rounded">$1</pre>')
         .replace(/\n/g, '<br>');
-    bubble.innerHTML = `<span style="margin-right:8px;vertical-align:middle;">${icon}</span> <span>${formatted}</span>`;
+    bubble.innerHTML = `<span style=\"margin-right:8px;vertical-align:middle;\">${icon}</span> <span>${formatted}</span>`;
     msgDiv.appendChild(bubble);
     chatBox.appendChild(msgDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
+    saveChatHistory();
 }
 
 
+
+// Show 'AI is thinking...' as a chat bubble
+let thinkingMsgDiv = null;
 function showThinking() {
-    const thinkingDiv = document.getElementById('thinking');
-    if (thinkingDiv) thinkingDiv.style.display = '';
+    thinkingMsgDiv = document.createElement('div');
+    thinkingMsgDiv.className = 'message';
+    const bubble = document.createElement('div');
+    bubble.className = 'ai';
+    bubble.innerHTML = '<span style="margin-right:8px;vertical-align:middle;">🤖</span> <span><em>AI is thinking<span id="dots">...</span></em></span>';
+    thinkingMsgDiv.appendChild(bubble);
+    chatBox.appendChild(thinkingMsgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 function hideThinking() {
-    const thinkingDiv = document.getElementById('thinking');
-    if (thinkingDiv) thinkingDiv.style.display = 'none';
+    if (thinkingMsgDiv && thinkingMsgDiv.parentNode) {
+        thinkingMsgDiv.parentNode.removeChild(thinkingMsgDiv);
+        thinkingMsgDiv = null;
+    }
 }
+
 
 async function getGeminiResponse() {
     const myKey = "AIzaSyAl1M6AMHZDMsZlBb3MvRMeC1r2TFiuZk0";
@@ -39,6 +81,7 @@ async function getGeminiResponse() {
     appendMessage(userText, 'user');
     prompts.value = '';
     showThinking();
+    // Show thinking for at least 600ms for realism
     let aiText = "";
     try {
         const response = await fetch(url, {
@@ -53,8 +96,10 @@ async function getGeminiResponse() {
     } catch (err) {
         aiText = getMockResponse(userText);
     }
-    hideThinking();
-    appendMessage(aiText, 'ai');
+    setTimeout(() => {
+        hideThinking();
+        appendMessage(aiText, 'ai');
+    }, 600);
 }
 
 function getMockResponse(userText) {
