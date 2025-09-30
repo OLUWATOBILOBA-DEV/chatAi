@@ -7,7 +7,6 @@
     <title>AI Chat App</title>
 </head>
 <body>
-
     <div class="container">
         <h1>TOBI AI Chat App</h1>
         <div class="chat-box" id="chatBox">
@@ -16,11 +15,12 @@
         <div id="thinking" style="display:none; text-align:center; color:#a777e3; margin-bottom:10px; font-style:italic;">AI is thinking<span id="dots">...</span></div>
         <div class="input-area">
             <input type="text" placeholder="Type your message..." id="prompts">
+            
             <button onclick="getGeminiResponse()">Send</button>
-            <pre id="response"></pre>
+            
         </div> 
     </div>
-
-    <script src="script.js"></script>  
+    <script src="script.js"></script>
+    <link rel="stylesheet" href="style.css">
 </body>
 </html>
